@@ -1,1 +1,18 @@
-Require all denied
+# Réglages locaux (identifiants MySQL) : copier dgs/api/config.example.php en config.php
+dgs/api/config.php
+# Comptes de test avec mot de passe connu
+dgs/sql/comptes_test*.sql
+# Fichiers générés, sauvegardes, environnements
+*.zip
+*.bak
+*.log
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Démonstration (empreintes de mots de passe de comptes demo) : seulement dans le zip Render privé
+render/demo_12_ecoles.sql
+render/demo_12_ecoles_pg.sql
