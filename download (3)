@@ -1,0 +1,54 @@
+# Pas de liste des fichiers d'un dossier (ex. /dgs/img/)
+Options -Indexes
+
+# En-têtes de sécurité du navigateur (module Apache mod_headers, actif dans XAMPP)
+<IfModule mod_headers.c>
+  # la plateforme ne peut pas être affichée dans une fenêtre d'un autre site (anti-« clic piégé »)
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  # le navigateur ne devine pas le type d'un fichier
+  Header always set X-Content-Type-Options "nosniff"
+  # l'adresse des pages n'est pas transmise aux autres sites
+  Header always set Referrer-Policy "same-origin"
+  # seule la plateforme peut demander la position ; ni caméra ni micro
+  Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=()"
+</IfModule>
+
+# Toujours charger la dernière version de la page (pas d'ancienne copie en mémoire du navigateur)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>
+# Page d'accueil MENFP, puis l'application (connexion)
+DirectoryIndex accueil.html index.html
+
+# Fichiers internes jamais servis au public (documentation, scripts SQL, sauvegardes, journaux)
+<FilesMatch "\.(md|sql|xlsx|csv|log|bak|old|zip|ini|sh|py|json|bat|cmd|ps1)$">
+  Require all denied
+</FilesMatch>
+
+# Adresses sans extension : on voit « /dgs/index » ou « /dgs/def », jamais « .html » ni « .php »
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Obliger HTTPS : enlever le # des 2 lignes suivantes quand HTTPS fonctionne (voir outils/HTTPS_XAMPP.txt)
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  # « accueil » ou « accueil.html » : la page d'accueil est l'adresse du dossier (/dgs/)
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]*/)accueil(\.html)?[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # une adresse tapée avec .html ou .php est redirigée vers la même adresse sans extension
+  # (sauf l'API, appelée par les pages elles-mêmes)
+  RewriteCond %{REQUEST_URI} !/api/
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)\.(html|php)[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # adresse sans extension → page .html ou .php correspondante
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.php -f
+  RewriteRule ^(.+)$ $1.php [L]
+</IfModule>

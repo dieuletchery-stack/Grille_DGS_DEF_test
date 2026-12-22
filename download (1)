@@ -1,0 +1,6 @@
+<Files "config.php">
+  Require all denied
+</Files>
+
+# l'API répond à l'adresse du dossier (api/?action=…), sans montrer « index.php »
+DirectoryIndex index.php
